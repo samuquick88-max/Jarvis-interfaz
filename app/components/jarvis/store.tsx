@@ -3,11 +3,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { JarvisState } from "./ribbon";
 import { listZip, type ZipEntry } from "./zip";
 
-export type Palette = "carmesi" | "vino" | "magenta" | "ceniza";
+export type Palette = "carmesi" | "vino" | "ultramar" | "ambar" | "ceniza";
 export const PALETTES: { id: Palette; name: string; hue: string }[] = [
-  { id: "carmesi", name: "Carmesí", hue: "hsl(348 78% 52%)" },
-  { id: "vino", name: "Vino", hue: "hsl(345 62% 38%)" },
-  { id: "magenta", name: "Magenta", hue: "hsl(318 72% 50%)" },
+  { id: "carmesi", name: "Carmesí", hue: "hsl(348 70% 48%)" },
+  { id: "vino", name: "Vino", hue: "hsl(345 58% 36%)" },
+  { id: "ultramar", name: "Azul petróleo", hue: "hsl(202 48% 46%)" },
+  { id: "ambar", name: "Ámbar", hue: "hsl(34 58% 48%)" },
   { id: "ceniza", name: "Ceniza", hue: "hsl(20 8% 74%)" },
 ];
 
@@ -91,7 +92,8 @@ export function JarvisProvider({ children }: { children: React.ReactNode }) {
   const idc = useRef(1);
 
   useEffect(() => {
-    setPaletteRaw((read("jv-palette") as Palette) || "carmesi");
+    const savedPalette = read("jv-palette") as Palette | null;
+    setPaletteRaw(savedPalette && PALETTES.some((item) => item.id === savedPalette) ? savedPalette : "carmesi");
     setReduceRaw(read("jv-reduce") === "1");
     setPausedRaw(read("jv-paused") === "1");
     setIntroSeen(read("jv-intro") === "1");

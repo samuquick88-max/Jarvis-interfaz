@@ -25,14 +25,6 @@ export function PageHead({ title, sub, children }: { title: string; sub?: string
   );
 }
 
-const STATE_COPY: Record<JarvisState, string> = {
-  reposo: "Aquí, en silencio. Dime qué sigue.",
-  escuchando: "Te escucho.",
-  procesando: "Ordenando ideas…",
-  respondiendo: "Esto es lo que encontré.",
-  error: "No puedo continuar ahora mismo.",
-};
-
 const tr = { duration: 0.8, delay: 0.1, ease: [0, 0.71, 0.2, 1.01] as [number, number, number, number] };
 
 const CAPS = [
@@ -52,94 +44,78 @@ export function HomeView() {
   const { scrollYProgress } = useScroll({ container: scroller, target: track, offset: ["start start", "end end"] });
   const x = useTransform(scrollYProgress, [0, 1], ["0%", "-62%"]);
   const spring = j.frozen ? { duration: 0 } : { type: "spring" as const, stiffness: 300, damping: 30 };
+  const reveal = j.frozen ? { duration: 0 } : tr;
+  const quickActions = [
+    { icon: IconFolder, title: "Abrir proyecto", detail: "Continúa donde lo dejaste", to: "/proyectos" },
+    { icon: IconArchive, title: "Revisar archivos", detail: "Selecciona o administra archivos", to: "/archivos" },
+    { icon: IconPlug, title: "Conectar servicio", detail: "Conexiones aún sin configurar", to: "/conectores" },
+  ];
 
   return (
     <div ref={scroller} className="relative h-full overflow-y-auto">
       <motion.div aria-hidden style={{ scaleX: page, originX: 0 }} className="sticky top-0 z-20 h-0.5 w-full bg-[hsl(var(--jv))]" />
 
-      <section className="relative -mt-0.5 flex min-h-[calc(100dvh-5.5rem)] flex-col justify-between overflow-hidden">
-        <Ribbon state={j.state} levelRef={j.levelRef} frozen={j.frozen} className="pointer-events-none absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/60" />
+      <section className="jv-home-screen relative -mt-0.5 overflow-hidden">
+        <Ribbon state={j.state} levelRef={j.levelRef} frozen={j.frozen} className="jv-home-ribbon pointer-events-none absolute" />
+        <div className="jv-home-grid" aria-hidden="true" />
 
-        <div className="relative z-10 p-5 sm:p-10">
-          <motion.p key={j.state} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={tr} className="text-xs uppercase tracking-[0.3em] text-[hsl(var(--jv))]">
-            {STATE_LABEL[j.state]}
+        <div className="jv-home-hero-copy relative z-10">
+          <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={reveal} className="jv-overline">
+            <span /> TU ESPACIO DE TRABAJO
           </motion.p>
-          <motion.h1 key={j.state + "h"} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={tr} className="mt-3 max-w-lg text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            {STATE_COPY[j.state]}
+          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={reveal} className="jv-greeting">
+            Buenos días,<br /><em>Samuel.</em>
           </motion.h1>
-          {j.stateNote && (
-            <p role="alert" className="mt-4 max-w-md rounded-lg border border-red-500/30 bg-red-950/30 px-3 py-2 text-sm text-red-200">{j.stateNote}</p>
-          )}
+          <p className="jv-prompt">¿Qué ponemos en marcha?</p>
+          <div className="jv-live-state" role="status" aria-live="polite">
+            <span className={`jv-live-dot jv-live-dot-${j.state}`} />
+            <span>JARVIS <i>·</i> {STATE_LABEL[j.state].toUpperCase()}</span>
+          </div>
+          {j.stateNote && <p role="alert" className="jv-state-note">{j.stateNote}</p>}
         </div>
 
-        <div className="relative z-10 space-y-4 p-5 sm:p-10">
-          {j.messages.length > 0 && (
-            <ul className="max-h-28 max-w-md space-y-1 overflow-y-auto text-sm" aria-label="Conversación de esta sesión">
-              {j.messages.slice(-4).map((m) => (
-                <li key={m.id} className={m.from === "tu" ? "text-foreground" : "text-xs text-amber-300/90"}>{m.from === "tu" ? `Tú: ${m.text}` : m.text}</li>
-              ))}
-            </ul>
-          )}
-          <div className="flex flex-wrap items-center gap-3">
-            <motion.button
-              onClick={j.toggleListen}
-              aria-pressed={j.listening}
-              whileTap={{ scale: 0.97 }}
-              transition={spring}
-              className={`flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium ${j.listening ? "bg-[hsl(var(--jv))] text-white" : "border border-white/15 bg-white/[0.04] hover:bg-white/[0.08]"}`}
-            >
-              {j.listening ? <IconMicrophoneOff size={18} /> : <IconMicrophone size={18} />}
-              {j.listening ? "Dejar de escuchar" : "Hablar con Jarvis"}
-            </motion.button>
-            <form
-              onSubmit={(e) => { e.preventDefault(); j.sendMessage(text); setText(""); }}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/40 pl-3 pr-1 backdrop-blur sm:max-w-sm"
-            >
-              <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe una orden breve" aria-label="Mensaje para Jarvis" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-              <button type="submit" aria-label="Enviar" className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-white/10 hover:text-foreground"><IconSend size={16} /></button>
-            </form>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Previsualizar estados visuales">
-            <span className="mr-1 text-muted-foreground">Probar forma:</span>
-            {(["reposo", "procesando", "respondiendo", "error"] as JarvisState[]).map((s) => (
-              <button key={s} onClick={() => j.setState(s)} aria-pressed={j.state === s} className={`rounded-full border px-2.5 py-1 capitalize ${j.state === s ? "border-[hsl(var(--jv)/0.6)] text-foreground" : "border-white/10 text-muted-foreground hover:bg-white/5"}`}>{s === "error" ? "desconexión" : s}</button>
-            ))}
-          </div>
-        </div>
-      </section>
+        <div className="jv-home-presence-label" aria-hidden="true"><span /> PRESENCIA DEL SISTEMA</div>
 
-      <section className="grid gap-8 border-t border-white/[0.07] p-5 sm:p-10 lg:grid-cols-[1fr_1.2fr]">
-        <div>
-          <h2 className="mb-3 text-xs uppercase tracking-[0.25em] text-muted-foreground">Acciones</h2>
-          <ul className="divide-y divide-white/[0.07] rounded-xl border border-white/10">
-            {[
-              { icon: IconUpload, label: "Adjuntar un archivo o ZIP", run: () => j.setModal("plus") },
-              { icon: IconFolder, label: "Crear un proyecto", run: () => j.setModal("project") },
-            ].map((a) => (
-              <li key={a.label}>
-                <button onClick={a.run} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-white/[0.04]"><a.icon size={18} className="text-[hsl(var(--jv))]" />{a.label}</button>
-              </li>
-            ))}
-            <li><Link to="/conectores" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-white/[0.04]"><IconPlug size={18} className="text-[hsl(var(--jv))]" />Revisar conectores</Link></li>
-            <li><Link to="/skills" className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-white/[0.04]"><IconPuzzle size={18} className="text-[hsl(var(--jv))]" />Explorar skills</Link></li>
-          </ul>
+        <nav className="jv-quick-actions" aria-label="Accesos rápidos">
+          {quickActions.map((action, index) => (
+            <Link key={action.to} to={action.to} className="jv-quick-action">
+              <motion.span whileTap={j.frozen ? undefined : { scale: 0.96 }} transition={spring} className="jv-quick-icon"><action.icon size={18} stroke={1.55} /></motion.span>
+              <span className="jv-quick-copy"><b>{action.title}</b><small>{action.detail}</small></span>
+              <span className="jv-quick-arrow" aria-hidden="true">↗</span>
+              <span className="jv-action-index" aria-hidden="true">0{index + 1}</span>
+            </Link>
+          ))}
+        </nav>
+
+        <div className="jv-home-lower">
+          <section className="jv-activity" aria-labelledby="jv-activity-title">
+            <div className="jv-section-heading"><h2 id="jv-activity-title">Actividad reciente</h2><Link to="/historial">Ver historial <span aria-hidden="true">→</span></Link></div>
+            {j.log.length === 0 && (projects.data ?? []).length === 0 ? (
+              <div className="jv-activity-empty"><span className="jv-activity-mark"><IconArchive size={17} stroke={1.5} /></span><span><b>Tu espacio está listo.</b><small>Las conversaciones y tareas aparecerán aquí a medida que trabajes.</small></span></div>
+            ) : (
+              <ul className="jv-activity-list">
+                {j.log.slice(0, 2).map((event) => <li key={event.id}><time>{event.at}</time><span>{event.text}</span></li>)}
+                {j.log.length === 0 && (projects.data ?? []).slice(0, 2).map((project) => <li key={project.id}><time>PROYECTO</time><span>{project.name}</span></li>)}
+              </ul>
+            )}
+          </section>
+          <section className="jv-status-card" aria-label="Estado del sistema">
+            <div className="jv-status-top"><span>ESTADO DEL SISTEMA</span><i /></div>
+            <h2>Base lista.<br /><em>Conexiones pendientes.</em></h2>
+            <p>El modelo de IA y los servicios aún no están conectados.</p>
+            <Link to="/conectores">Configurar conexiones <span aria-hidden="true">→</span></Link>
+          </section>
         </div>
-        <div>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xs uppercase tracking-[0.25em] text-muted-foreground">En marcha</h2>
-            <Link to="/proyectos" className="text-xs text-muted-foreground hover:text-foreground">Ver todos</Link>
-          </div>
-          <ul className="divide-y divide-white/[0.07] rounded-xl border border-white/10">
-            {(projects.data ?? []).slice(0, 4).map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0"><p className="truncate text-sm">{p.name}</p><p className="truncate text-xs text-muted-foreground">{p.description}</p></div>
-                <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-muted-foreground">{p.status}</span>
-              </li>
-            ))}
-            {projects.data?.length === 0 && <li className="px-4 py-6 text-sm text-muted-foreground">Sin proyectos todavía.</li>}
-            {projects.isLoading && <li className="px-4 py-6 text-sm text-muted-foreground">Cargando…</li>}
-          </ul>
+
+        <div className="jv-composer-area">
+          {j.messages.length > 0 && <ul className="jv-message-preview" aria-label="Conversación de esta sesión">{j.messages.slice(-2).map((message) => <li key={message.id} className={message.from === "tu" ? "from-user" : "from-system"}>{message.from === "tu" ? `Tú: ${message.text}` : message.text}</li>)}</ul>}
+          <form onSubmit={(event) => { event.preventDefault(); j.sendMessage(text); setText(""); }} className="jv-composer">
+            <button type="button" className="jv-composer-add" aria-label="Añadir archivo, conector, skill o proyecto" onClick={() => j.setModal("plus")}><IconPlus size={20} /></button>
+            <input value={text} onChange={(event) => setText(event.target.value)} placeholder="Escribe una idea o una tarea…" aria-label="Mensaje para Jarvis" />
+            <motion.button type="button" className={`jv-composer-voice${j.listening ? " is-listening" : ""}`} onClick={j.toggleListen} aria-label={j.listening ? "Dejar de escuchar" : "Hablar con Jarvis"} aria-pressed={j.listening} whileTap={j.frozen ? undefined : { scale: 0.94 }} transition={spring}>{j.listening ? <IconMicrophoneOff size={17} /> : <IconMicrophone size={17} />}</motion.button>
+            <button type="submit" className="jv-composer-send" aria-label="Enviar mensaje"><IconSend size={17} /></button>
+          </form>
+          <p className="jv-composer-note">El modelo de Jarvis aún no está conectado. Los mensajes no se envían.</p>
         </div>
       </section>
 
@@ -147,10 +123,10 @@ export function HomeView() {
         <div className="sticky top-0 flex h-[calc(100dvh-3rem)] flex-col justify-center overflow-hidden">
           <h2 className="mb-8 px-10 text-xs uppercase tracking-[0.25em] text-muted-foreground">Lo que Jarvis puede hacer — y qué falta</h2>
           <motion.div style={{ x: j.frozen ? 0 : x }} className="flex w-max gap-6 px-10">
-            {CAPS.map((c, i) => (
-              <article key={c.title} className="flex h-72 w-[26rem] shrink-0 flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.025] p-6">
-                <div><c.icon size={24} className="text-[hsl(var(--jv))]" stroke={1.5} /><h3 className="mt-4 text-2xl font-semibold">{`0${i + 1} · ${c.title}`}</h3><p className="mt-3 text-sm text-muted-foreground">{c.body}</p></div>
-                <p className="text-xs text-amber-300/90">{c.status}</p>
+            {CAPS.map((capability, index) => (
+              <article key={capability.title} className="flex h-72 w-[26rem] shrink-0 flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.025] p-6">
+                <div><capability.icon size={24} className="text-[hsl(var(--jv))]" stroke={1.5} /><h3 className="mt-4 text-2xl font-semibold">{`0${index + 1} · ${capability.title}`}</h3><p className="mt-3 text-sm text-muted-foreground">{capability.body}</p></div>
+                <p className="text-xs text-amber-300/90">{capability.status}</p>
               </article>
             ))}
           </motion.div>
@@ -158,8 +134,8 @@ export function HomeView() {
       </section>
       <section className="space-y-3 border-t border-white/[0.07] p-5 md:hidden">
         <h2 className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Lo que Jarvis puede hacer</h2>
-        {CAPS.map((c) => (
-          <article key={c.title} className="rounded-xl border border-white/10 p-4"><c.icon size={20} className="text-[hsl(var(--jv))]" /><h3 className="mt-2 font-medium">{c.title}</h3><p className="mt-1 text-sm text-muted-foreground">{c.body}</p><p className="mt-2 text-xs text-amber-300/90">{c.status}</p></article>
+        {CAPS.map((capability) => (
+          <article key={capability.title} className="rounded-xl border border-white/10 p-4"><capability.icon size={20} className="text-[hsl(var(--jv))]" /><h3 className="mt-2 font-medium">{capability.title}</h3><p className="mt-1 text-sm text-muted-foreground">{capability.body}</p><p className="mt-2 text-xs text-amber-300/90">{capability.status}</p></article>
         ))}
       </section>
     </div>

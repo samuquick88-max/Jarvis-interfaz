@@ -38,14 +38,14 @@ visual direction — read and preserve them on every subsequent build; do not
 re-derive a new direction. The first UI pass must fill these fields in as
 part of that build, not leave them as an empty template.
 
-- Product mode: `operate` | `read` | `persuade` | `experience`
-- Audience and cadence:
-- Visual world (name + the feeling it creates):
-- Palette family + neutral undertone:
-- Type treatment:
-- Composition:
-- Shape language:
-- Anti-references (defaults this app must not drift toward):
+- Product mode: `operate`
+- Audience and cadence: Personal assistant, opened throughout the day to start work, manage context, and use connected capabilities.
+- Visual world (name + the feeling it creates): Quiet Instrument — a precise, cinematic workspace with a calm, responsive presence instead of a talking mascot.
+- Palette family + neutral undertone: Graphite charcoal neutrals and warm off-white text with restrained carmine/oxblood accent; alternate petroleum blue, amber, wine, and ash palettes.
+- Type treatment: Existing Inter Variable for clear interface copy; compact tracking for system-state labels.
+- Composition: Compact navigation and system bar, generous asymmetric hero, fluid ribbon as signature, three direct actions, activity/status summary, compact composer with progressive disclosure.
+- Shape language: Asymmetric layered current/ribbon with soft contours; crisp dividers and restrained rectangular surfaces.
+- Anti-references (defaults this app must not drift toward): Generic SaaS dashboards, repeated cards, oversized chat box, orbiting spheres/rings, gears, rainbow gradients, excessive glow, decorative particles, and fake integrations or activity.
 
 ## Agent-Native is structural, not visual
 

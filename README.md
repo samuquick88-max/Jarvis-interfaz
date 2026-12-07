@@ -1,8 +1,6 @@
-# My App
+# Jarvis
 
-An app built with [Builder.io](https://www.builder.io) on the
-[Agent-Native](https://agent-native.com?utm_source=github&utm_medium=referral&utm_content=fusion-starter-readme) framework. Replace this paragraph with
-what the app does and who it's for.
+Una interfaz personal en español para un asistente de IA: presencia visual fluida, proyectos, archivos, conectores y skills, con estados claros sobre lo que aún requiere backend. Construida con Builder.io sobre Agent-Native.
 
 ## Develop locally
 
