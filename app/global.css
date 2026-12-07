@@ -281,3 +281,68 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.34);
 }
+
+/* Jarvis: dark-only graphite world, accent set by [data-palette]. */
+:root,
+.dark {
+  color-scheme: dark;
+  --background: 240 6% 6%;
+  --foreground: 30 10% 92%;
+  --card: 240 5% 9%;
+  --card-foreground: 30 10% 92%;
+  --popover: 240 5% 10%;
+  --popover-foreground: 30 10% 92%;
+  --primary: 348 78% 52%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 4% 13%;
+  --secondary-foreground: 30 10% 92%;
+  --muted: 240 4% 12%;
+  --muted-foreground: 240 5% 64%;
+  --accent: 240 4% 14%;
+  --accent-foreground: 30 10% 94%;
+  --destructive: 0 80% 62%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 100% / 0.09;
+  --input: 0 0% 100% / 0.12;
+  --ring: 348 85% 62%;
+  --sidebar-background: 240 6% 7%;
+  --sidebar-foreground: 240 5% 66%;
+  --sidebar-primary: 348 78% 52%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 240 4% 13%;
+  --sidebar-accent-foreground: 30 10% 94%;
+  --sidebar-border: 0 0% 100% / 0.08;
+  --sidebar-ring: 348 85% 62%;
+  --jv: 348 78% 52%;
+  --jv-2: 320 70% 42%;
+}
+[data-palette="vino"] {
+  --primary: 345 62% 38%;
+  --ring: 345 70% 55%;
+  --sidebar-primary: 345 62% 38%;
+  --jv: 345 62% 38%;
+  --jv-2: 18 70% 40%;
+}
+[data-palette="magenta"] {
+  --primary: 318 72% 50%;
+  --ring: 318 80% 64%;
+  --sidebar-primary: 318 72% 50%;
+  --jv: 318 72% 50%;
+  --jv-2: 280 60% 46%;
+}
+[data-palette="ceniza"] {
+  --primary: 20 8% 74%;
+  --primary-foreground: 240 6% 8%;
+  --ring: 20 10% 80%;
+  --sidebar-primary: 20 8% 74%;
+  --jv: 20 8% 74%;
+  --jv-2: 348 50% 40%;
+}
+.jv-focus:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[role="menuitem"]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
